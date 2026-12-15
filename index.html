@@ -59,7 +59,10 @@ button[disabled]{opacity:.6;cursor:default}
       try{ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(el('p').value),'PBKDF2',false,['deriveBits']);
         const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(k.salt),iterations:k.iter||310000,hash:'SHA-256'},km,256);
         const key=await crypto.subtle.importKey('raw',bits,'AES-GCM',true,['encrypt','decrypt']);
-        if(await sina(key)){ const raw=b64e(new Uint8Array(bits)); try{ sessionStorage.setItem('anahtar',raw); if(el('h').checked) localStorage.setItem('anahtar',raw); }catch(x){} f.hidden=true; await ac(key); return; }
+        if(await sina(key)){ const raw=b64e(new Uint8Array(bits)); let yazildi=false; try{ sessionStorage.setItem('anahtar',raw); if(el('h').checked) localStorage.setItem('anahtar',raw); yazildi=sessionStorage.getItem('anahtar')===raw; }catch(x){} f.hidden=true;
+          // anahtar saklandıysa sayfa yeniden yüklenir ve yukarıdaki yoldan kendiliğinden açılır: tıklanan düğme dururken belge yerinde değiştirilirse Chromium fare giriş/çıkış olaylarını şaşırıyor
+          if(yazildi){ m.textContent='Açılıyor…'; location.reload(); return; }
+          await ac(key); return; }
         e.textContent='Parola yanlış.'; }
       catch(x){ f.hidden=false; e.textContent='Açılamadı: '+(x&&x.message||x); }
       m.textContent=''; el('b').disabled=false; });
